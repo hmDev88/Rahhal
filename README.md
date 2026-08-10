@@ -273,7 +273,6 @@ eas build --platform all --profile preview
 This can provide installable test builds that do not depend on the local Expo development server.
 
 ---
-
 ## Brand
 
 **RAHHAL | رحّال** combines Saudi-inspired visual identity with intelligent trip planning and live travel assistance.
@@ -282,12 +281,18 @@ This can provide installable test builds that do not depend on the local Expo de
 
 **Core**
 
-> "لا نخطط لك الرحلة فقط ... نرافقك فيها"
+لا نخطط لك الرحلة فقط ... نرافقك فيها
+
+_We don't just plan your trip... we accompany you on it._
 
 **Smart Bell**
 
-> "ما راح أخليك تفوّت تجربة مناسبة لك"
+ما راح أخليك تفوّت تجربة مناسبة لك
+
+_Don't miss an experience that's right for you._
 
 **Dynamic Adaptation**
 
-> "لا نغير هدف رحلتك ... نغيّر الطريق إليه"
+لا نغير هدف رحلتك ... نغيّر الطريق إليه
+
+_We don't change the goal of your journey... we change the way to reach it._
