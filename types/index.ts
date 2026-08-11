@@ -106,6 +106,17 @@ export interface FeaturedCity {
   destinationCount: number;
 }
 
+export interface CompletedTrip {
+  id: string;
+  title: L10n;
+  city: L10n;
+  region?: L10n;
+  completedAt: L10n;
+  completedStopsCount: number;
+  stops: Stop[];
+  itinerary: Itinerary;
+}
+
 export type AppScreen =
   | 'splash'
   | 'discover'
@@ -113,4 +124,6 @@ export type AppScreen =
   | 'generating'
   | 'itinerary'
   | 'companion'
+  | 'trips'
   | 'profile';
+

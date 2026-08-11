@@ -6,11 +6,16 @@ import { create } from 'zustand';
 import { I18nManager } from 'react-native';
 import type {
   Language, UserPreferences, Stop, Itinerary,
-  SmartBellEvent, AdaptEvent, TravelGoal,
+  SmartBellEvent, AdaptEvent, TravelGoal, CompletedTrip,
 } from '../types';
 import {
   createMockItinerary, MOCK_SMART_BELL, MOCK_ADAPT_EVENT,
 } from '../data/mockData';
+import {
+  fetchItineraryFromBackend,
+  fetchPlanningStepConfigFromBackend,
+  fetchAlternativeStopFromBackend,
+} from '../services/api.service';
 
 const DEFAULT_PREFERENCES: UserPreferences = {
   goal:               'culture',
@@ -150,6 +155,19 @@ interface AppState {
   triggerAdapt: () => void;
   acceptAdapt: () => void;
   dismissAdapt: () => void;
+
+  // ---- Completed Trips (رحلاتي المكتملة) ----
+  completedTrips: CompletedTrip[];
+  addCompletedTrip: (itin?: Itinerary | null) => void;
+  isTripCompleted: (tripId: string) => boolean;
+
+  // ---- Backend API Integration ----
+  isLoadingApi: boolean;
+  apiError: string | null;
+  planningStepTheme: { backgroundColor: string; textureOpacity: number; footerBackgroundColor: string } | null;
+  fetchItineraryFromApi: (tripId?: string) => Promise<void>;
+  fetchPlanningStepConfig: (step: number) => Promise<any>;
+  fetchSmartAlternativeStop: (stopId?: string, reason?: string) => Promise<any>;
 }
 
 export const useAppStore = create<AppState>((set, get) => ({
@@ -266,4 +284,114 @@ export const useAppStore = create<AppState>((set, get) => ({
   },
 
   dismissAdapt: () => set({ showAdaptModal: false }),
+
+  // ---- Completed Trips (رحلاتي المكتملة) ----
+  completedTrips: [],
+
+  addCompletedTrip: (targetItin?: Itinerary | null) => {
+    const itin = targetItin || get().itinerary;
+    if (!itin) return;
+
+    const existing = get().completedTrips.find((t) => t.id === itin.id);
+    if (existing) return;
+
+    const newTrip: CompletedTrip = {
+      id: itin.id || `completed-${Date.now()}`,
+      title: {
+        ar: itin.city?.ar ? `رحلة ${itin.city.ar}` : 'رحلة العلا',
+        en: itin.city?.en ? `${itin.city.en} Trip` : 'Al-Ula Trip',
+      },
+      city: itin.city || { ar: 'العلا', en: 'AlUla' },
+      region: itin.region || { ar: 'المدينة المنورة', en: 'Al Madinah' },
+      completedAt: {
+        ar: '10 أغسطس 2026',
+        en: 'August 10, 2026',
+      },
+      completedStopsCount: itin.stops ? itin.stops.length : 12,
+      stops: itin.stops || [],
+      itinerary: itin,
+    };
+
+    set((s) => ({ completedTrips: [newTrip, ...s.completedTrips] }));
+  },
+
+  isTripCompleted: (tripId: string) => {
+    return get().completedTrips.some((t) => t.id === tripId);
+  },
+
+  // ---- Backend API Integration ----
+  isLoadingApi: false,
+  apiError: null,
+  planningStepTheme: null,
+
+  fetchItineraryFromApi: async (tripId = 'al-ula-exploration-1') => {
+    set({ isLoadingApi: true, apiError: null });
+    try {
+      const itin = await fetchItineraryFromBackend(tripId);
+      get().setItinerary(itin);
+      set({ isLoadingApi: false });
+    } catch (err: any) {
+      console.warn('API Fetch failed, fallback to mock itinerary:', err.message);
+      set({ isLoadingApi: false, apiError: err.message || 'Failed to fetch from API' });
+    }
+  },
+
+  fetchPlanningStepConfig: async (step: number) => {
+    try {
+      const data = await fetchPlanningStepConfigFromBackend(step);
+      set({ planningStepTheme: data.theme });
+      return data;
+    } catch (err: any) {
+      console.warn(`Step ${step} config fetch failed:`, err.message);
+      return null;
+    }
+  },
+
+  fetchSmartAlternativeStop: async (stopId?: string, reason = 'traffic') => {
+    try {
+      const itin = get().itinerary;
+      const tripId = itin?.id || 'al-ula-exploration-1';
+      const targetStopId = stopId || get().stops[get().currentStopIndex]?.id || '3ec74507-1201-49db-8701-eb636347be61';
+
+      const data = await fetchAlternativeStopFromBackend(tripId, targetStopId, reason);
+      if (!data) return null;
+
+      const alt = data.alternativeStop;
+      const mappedAltStop: Stop = {
+        id: alt.id,
+        name: { ar: alt.title, en: alt.title },
+        category: { ar: 'محطة بديلة ذكية', en: 'Smart Alternative' },
+        description: { ar: alt.description, en: alt.description },
+        arrivalTime: alt.timing || '09:35 AM',
+        duration: { ar: `${alt.duration} دقيقة`, en: `${alt.duration} mins` },
+        travelToNext: { ar: `+${data.additionalMinutes} دقائق`, en: `+${data.additionalMinutes} mins` },
+        cost: { ar: 'مجاني', en: 'Free' },
+        image: 'https://images.unsplash.com/photo-1586724237569-f3d0c1dee8c6?q=80&w=800&auto=format&fit=crop',
+        reason: { ar: data.message, en: data.message },
+        address: { ar: alt.location, en: alt.location },
+        isFree: true,
+        isVerified: true,
+      };
+
+      const adaptEv: AdaptEvent = {
+        id: `adapt-backend-${Date.now()}`,
+        disruptionType: 'traffic',
+        trigger: { ar: 'ازدحام مروري في الطريق', en: 'Traffic Congestion' },
+        description: { ar: data.message, en: data.message },
+        alternative: mappedAltStop,
+        timeDelta: { ar: `+${data.additionalMinutes} دقائق`, en: `+${data.additionalMinutes} mins` },
+        costDelta: { ar: 'لا يوجد تباين', en: 'No extra cost' },
+        distanceDelta: { ar: 'تأثير بسيط', en: data.scheduleImpact },
+        goalAlignment: { ar: data.samePurpose ? 'تطابق كامل بنفس الهدف 🎯' : 'تطابق عالي', en: 'High match' },
+        affectedStopId: targetStopId,
+      };
+
+      set({ adaptEvent: adaptEv, showAdaptModal: true });
+      return data;
+    } catch (err: any) {
+      console.warn('Alternative stop API call failed, fallback to mock adapt:', err.message);
+      get().triggerAdapt();
+      return null;
+    }
+  },
 }));

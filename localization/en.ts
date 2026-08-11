@@ -17,7 +17,30 @@ const en = {
   navDiscover:  'Discover',
   navPlan:      'Plan',
   navItinerary: 'Itinerary',
+  navTrips:     'My Trips',
   navCompanion: 'Companion',
+
+  // Completed Trips (My Trips)
+  tripsTitle:           'Completed Trips',
+  tripsSubTitle:        'Archive of your fully completed journeys',
+  tripsEmptyTitle:      'You have no completed trips yet 🌿',
+  tripsEmptySub:        'Start your first adventure from Plan',
+  tripsStartCTA:        'Design Your Trip Now',
+  tripsCompletedBadge:  'Fully Completed',
+  tripsCompletedCount:  '{count} completed stops ✓',
+  tripsCompletedAt:     'Completed on {date}',
+  tripsViewCTA:         'View Trip',
+  tripsModalTitle:      'Completed Trip Details',
+  tripsMarkCompletedCTA:'Finish & Save to My Trips',
+  tripsSavedSuccess:    'Trip saved to My Completed Trips 🎯',
+  tripsGoToTripsCTA:    'View My Completed Trips',
+
+  // Demo Traffic Alert
+  trafficAlertTitle:       '⚠️ Traffic Alert',
+  trafficAlertBody:        'There is heavy traffic 10 km ahead, which may add around 25 minutes to your trip.\n\nWe found a smart alternative that preserves the same stop goal with minimal schedule impact.',
+  trafficAlertBtnChange:   'Change Stop',
+  trafficAlertBtnContinue: 'Continue Current Trip',
+
 
   // Discover
   discoverBadge:    'Discover Saudi',

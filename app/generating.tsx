@@ -64,8 +64,13 @@ export default function GeneratingScreen() {
       setStep((prev) => {
         if (prev < steps.length - 1) return prev + 1;
         clearInterval(timer);
-        setTimeout(() => {
-          setItinerary(createMockItinerary(preferences));
+        setTimeout(async () => {
+          const fetchApi = useAppStore.getState().fetchItineraryFromApi;
+          try {
+            await fetchApi('al-ula-exploration-1');
+          } catch (e) {
+            setItinerary(createMockItinerary(preferences));
+          }
           setIsGenerating(false);
           router.replace('/(tabs)/itinerary');
         }, 600);

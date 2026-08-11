@@ -7,6 +7,7 @@ import {
   View, ScrollView, Pressable, StyleSheet,
   Text, Modal, Animated, type DimensionValue,
 } from 'react-native';
+import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
   Bell,
@@ -20,6 +21,8 @@ import {
   TriangleAlert,
   Trophy,
   Route,
+  Luggage,
+  Sparkles,
   type LucideIcon,
 } from 'lucide-react-native';
 import Svg, { Path, Circle } from 'react-native-svg';
@@ -160,19 +163,43 @@ function InlineMetric({
 
 export default function CompanionScreen() {
   const lang = useAppStore((s) => s.lang);
+  const itinerary = useAppStore((s) => s.itinerary);
   const stops = useAppStore((s) => s.stops);
   const currentStopIndex = useAppStore((s) => s.currentStopIndex);
   const advanceStop = useAppStore((s) => s.advanceStop);
+  const addCompletedTrip = useAppStore((s) => s.addCompletedTrip);
+  const isTripCompleted = useAppStore((s) => s.isTripCompleted);
+  const fetchSmartAlternativeStop = useAppStore((s) => s.fetchSmartAlternativeStop);
   const bellHistory = useAppStore((s) => s.bellHistory);
   const showSmartBell = useAppStore((s) => s.showSmartBell);
   const showAdaptModal = useAppStore((s) => s.showAdaptModal);
   const { t, dir } = useTranslation(lang);
   const [previewStop, setPreviewStop] = useState<Stop | null>(null);
+  const [showTrafficAlert, setShowTrafficAlert] = useState(false);
+
+  // Demo simulation timer: Trigger traffic alert automatically 10s after entering companion screen
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setShowTrafficAlert(true);
+    }, 10000);
+
+    return () => clearTimeout(timer);
+  }, []);
+
+  const handleChangeStop = async () => {
+    setShowTrafficAlert(false);
+    await fetchSmartAlternativeStop(current?.id, 'traffic');
+  };
+
+  const handleContinueTrip = () => {
+    setShowTrafficAlert(false);
+  };
 
   const current = stops[currentStopIndex];
   const next = stops[currentStopIndex + 1];
   const isLast = currentStopIndex === stops.length - 1;
   const allDone = isLast;
+  const isSaved = itinerary ? isTripCompleted(itinerary.id) : false;
   const ChevronIcon = dir === 'rtl' ? ChevronLeft : ChevronRight;
 
   const statusPulse = useRef(new Animated.Value(1)).current;
@@ -227,19 +254,32 @@ export default function CompanionScreen() {
                   <RahhalText lang={lang} size="base" weight="bold" numberOfLines={1}>{current.name[lang]}</RahhalText>
                   <RahhalText lang={lang} size="sm" color={Colors.textMuted}>{current.duration[lang]}</RahhalText>
                 </View>
-                {!isLast && (
+                <View style={{ flexDirection: dir === 'rtl' ? 'row-reverse' : 'row', gap: 6, alignItems: 'center' }}>
                   <Pressable
-                    onPress={advanceStop}
-                    style={styles.doneBtn}
+                    onPress={() => fetchSmartAlternativeStop(current.id, 'traffic')}
+                    style={styles.altBtn}
                     accessibilityRole="button"
-                    accessibilityLabel={t('companionMarkDone')}
                   >
-                    <Check size={14} color={Colors.textInverse} />
-                    <RahhalText lang={lang} size="xs" weight="bold" color={Colors.textInverse}>
-                      {t('companionMarkDone')}
+                    <Sparkles size={13} color={Colors.duneGold} />
+                    <RahhalText lang={lang} size="xs" weight="bold" color={Colors.duneGold}>
+                      {lang === 'ar' ? 'بديل ذكي' : 'Smart Alt'}
                     </RahhalText>
                   </Pressable>
-                )}
+
+                  {!isLast && (
+                    <Pressable
+                      onPress={advanceStop}
+                      style={styles.doneBtn}
+                      accessibilityRole="button"
+                      accessibilityLabel={t('companionMarkDone')}
+                    >
+                      <Check size={14} color={Colors.textInverse} />
+                      <RahhalText lang={lang} size="xs" weight="bold" color={Colors.textInverse}>
+                        {t('companionMarkDone')}
+                      </RahhalText>
+                    </Pressable>
+                  )}
+                </View>
               </View>
             </View>
 
@@ -278,9 +318,28 @@ export default function CompanionScreen() {
                 <RahhalText lang={lang} size="lg" weight="bold" color={Colors.goldLight} textAlign="center">
                   {t('companionTripDone')}
                 </RahhalText>
-                <RahhalText lang={lang} size="sm" color={Colors.textMuted} textAlign="center">
+                <RahhalText lang={lang} size="sm" color={Colors.textMuted} textAlign="center" style={{ marginBottom: 12 }}>
                   {t('companionTripDoneSub')}
                 </RahhalText>
+
+                <Pressable
+                  onPress={() => {
+                    addCompletedTrip(itinerary);
+                    router.push('/trips' as any);
+                  }}
+                  style={({ pressed }) => [
+                    styles.goToTripsBtn,
+                    { opacity: pressed ? 0.88 : 1 },
+                  ]}
+                  accessibilityRole="button"
+                  accessibilityLabel={t('tripsGoToTripsCTA')}
+                  hitSlop={HIT_SLOP}
+                >
+                  <Luggage size={16} color={Colors.textInverse} strokeWidth={2} />
+                  <RahhalText lang={lang} size="sm" weight="bold" color={Colors.textInverse}>
+                    {t('tripsGoToTripsCTA')}
+                  </RahhalText>
+                </Pressable>
               </View>
             )}
           </View>
@@ -303,12 +362,92 @@ export default function CompanionScreen() {
 
       </ScrollView>
 
+      {showTrafficAlert && (
+        <TrafficAlertModal
+          visible={showTrafficAlert}
+          onChangeStop={handleChangeStop}
+          onContinue={handleContinueTrip}
+        />
+      )}
       {showSmartBell && <SmartBellOverlay />}
       {showAdaptModal && <DynamicAdaptOverlay />}
       {previewStop && (
         <NextStopDetails stop={previewStop} onClose={() => setPreviewStop(null)} />
       )}
     </View>
+  );
+}
+
+function TrafficAlertModal({
+  visible,
+  onChangeStop,
+  onContinue,
+}: {
+  visible: boolean;
+  onChangeStop: () => void;
+  onContinue: () => void;
+}) {
+  const lang = useAppStore((s) => s.lang);
+  const { t, dir } = useTranslation(lang);
+
+  if (!visible) return null;
+
+  return (
+    <Modal transparent animationType="fade" onRequestClose={onContinue}>
+      <View style={styles.trafficAlertBackdrop}>
+        <View style={styles.trafficAlertCard}>
+          <View style={styles.trafficAmberHeader} />
+
+          <View style={{ padding: Spacing.px5, gap: Spacing.px4 }}>
+            <View style={[styles.trafficHeaderRow, { flexDirection: dir === 'rtl' ? 'row-reverse' : 'row' }]}>
+              <View style={styles.trafficIconBox}>
+                <TriangleAlert size={24} color="#F59E0B" strokeWidth={2} />
+              </View>
+              <RahhalText lang={lang} size="lg" weight="bold" color={Colors.goldLight}>
+                {t('trafficAlertTitle')}
+              </RahhalText>
+            </View>
+
+            <RahhalText lang={lang} size="sm" color={Colors.textSecondary} style={{ lineHeight: 22 }}>
+              {t('trafficAlertBody')}
+            </RahhalText>
+
+            <View style={{ gap: Spacing.px2, marginTop: 4 }}>
+              <Pressable
+                onPress={onChangeStop}
+                style={({ pressed }) => [
+                  styles.trafficBtnPrimary,
+                  { opacity: pressed ? 0.88 : 1 },
+                ]}
+                accessibilityRole="button"
+                accessibilityLabel={t('trafficAlertBtnChange')}
+                hitSlop={HIT_SLOP}
+              >
+                <Sparkles size={16} color={Colors.textInverse} strokeWidth={2} />
+                <RahhalText lang={lang} size="base" weight="bold" color={Colors.textInverse}>
+                  {t('trafficAlertBtnChange')}
+                </RahhalText>
+              </Pressable>
+
+              <Pressable
+                onPress={onContinue}
+                style={({ pressed }) => [
+                  styles.trafficBtnSecondary,
+                  { opacity: pressed ? 0.82 : 1 },
+                ]}
+                accessibilityRole="button"
+                accessibilityLabel={t('trafficAlertBtnContinue')}
+                hitSlop={HIT_SLOP}
+              >
+                <RahhalText lang={lang} size="sm" weight="medium" color={Colors.textSecondary}>
+                  {t('trafficAlertBtnContinue')}
+                </RahhalText>
+              </Pressable>
+            </View>
+          </View>
+        </View>
+      </View>
+    </Modal>
   );
 }
 
@@ -798,5 +937,81 @@ const styles = StyleSheet.create({
     height: 52, borderRadius: Radius.xl,
     alignItems: 'center', justifyContent: 'center',
     borderWidth: 1, borderColor: Colors.inkBorder,
+  },
+  goToTripsBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+    backgroundColor: Colors.duneGold,
+    paddingHorizontal: Spacing.px5,
+    paddingVertical: Spacing.px3,
+    borderRadius: Radius.lg,
+    marginTop: 8,
+    ...Shadow.gold,
+  },
+  altBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    backgroundColor: 'rgba(212,175,55,0.12)',
+    borderWidth: 1,
+    borderColor: 'rgba(212,175,55,0.3)',
+    paddingHorizontal: 8,
+    paddingVertical: 6,
+    borderRadius: Radius.md,
+  },
+  trafficAlertBackdrop: {
+    flex: 1,
+    backgroundColor: 'rgba(0,0,0,0.78)',
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: Spacing.px4,
+  },
+  trafficAlertCard: {
+    width: '100%',
+    maxWidth: 400,
+    backgroundColor: '#1C1D18',
+    borderRadius: Radius.xxl,
+    borderWidth: 1,
+    borderColor: 'rgba(245,158,11,0.35)',
+    overflow: 'hidden',
+    ...Shadow.lg,
+  },
+  trafficAmberHeader: {
+    height: 4,
+    backgroundColor: '#F59E0B',
+  },
+  trafficHeaderRow: {
+    alignItems: 'center',
+    gap: Spacing.px3,
+  },
+  trafficIconBox: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: 'rgba(245,158,11,0.15)',
+    borderWidth: 1,
+    borderColor: 'rgba(245,158,11,0.3)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  trafficBtnPrimary: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+    backgroundColor: Colors.duneGold,
+    paddingVertical: 14,
+    borderRadius: Radius.xl,
+    ...Shadow.gold,
+  },
+  trafficBtnSecondary: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: 12,
+    borderRadius: Radius.xl,
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.15)',
   },
 });

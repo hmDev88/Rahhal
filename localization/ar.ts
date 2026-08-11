@@ -17,7 +17,30 @@ const ar = {
   navDiscover:  'استكشف',
   navPlan:      'خطط',
   navItinerary: 'مساري',
+  navTrips:     'رحلاتي',
   navCompanion: 'المرافق',
+
+  // Completed Trips (رحلاتي)
+  tripsTitle:           'رحلاتي المكتملة',
+  tripsSubTitle:        'الأرشيف الخاص برحلاتك التي أكملت جميع محطاتها بنجاح',
+  tripsEmptyTitle:      'ما عندك رحلات مكتملة حتى الآن 🌿',
+  tripsEmptySub:        'ابدأ مغامرتك الأولى من خطط',
+  tripsStartCTA:        'صمم رحلتك الآن',
+  tripsCompletedBadge:  'مكتملة بالكامل',
+  tripsCompletedCount:  '{count} محطة مكتملة ✓',
+  tripsCompletedAt:     'اكتملت في {date}',
+  tripsViewCTA:         'عرض الرحلة',
+  tripsModalTitle:      'تفاصيل الرحلة المكتملة',
+  tripsMarkCompletedCTA:'إنهاء وحفظ في رحلاتي',
+  tripsSavedSuccess:    'تم حفظ الرحلة في رحلاتي المكتملة 🎯',
+  tripsGoToTripsCTA:    'عرض رحلاتي المكتملة',
+
+  // Demo Traffic Alert (تنبيه الازدحام المروري)
+  trafficAlertTitle:       '⚠️ تنبيه مروري',
+  trafficAlertBody:        'يوجد ازدحام أمامك على بعد 10 كم، وقد يضيف حوالي 25 دقيقة إلى رحلتك.\n\nوجدنا لك بديلًا يحافظ على نفس هدف المحطة، مع أقل تأثير ممكن على بقية الرحلة.',
+  trafficAlertBtnChange:   'تغيير المحطة',
+  trafficAlertBtnContinue: 'الاستمرار بالرحلة الحالية',
+
 
   // Discover
   discoverBadge:    'اكتشف السعودية',

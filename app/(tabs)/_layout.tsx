@@ -5,13 +5,13 @@
 import { Tabs } from 'expo-router';
 import { View, Text, Pressable, StyleSheet } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Compass, Route, Map, Navigation2 } from 'lucide-react-native';
+import { Compass, Route, Map, Luggage, Navigation2 } from 'lucide-react-native';
 import { useAppStore } from '../../store/useAppStore';
 import { useTranslation } from '../../localization';
 import { Colors, Spacing, Typography, HIT_SLOP } from '../../constants/tokens';
 import { RahhalLogo } from '../../components/RahhalLogo';
 
-type TabName = 'discover' | 'plan' | 'itinerary' | 'companion';
+type TabName = 'discover' | 'plan' | 'itinerary' | 'trips' | 'companion';
 const TAB_BACKGROUND = '#121212';
 
 function TabBar({ state, descriptors, navigation }: any) {
@@ -22,6 +22,7 @@ function TabBar({ state, descriptors, navigation }: any) {
   const tabs: Array<{ name: TabName; label: string; Icon: any }> = dir === 'rtl'
     ? [
         { name: 'companion', label: t('navCompanion'), Icon: Navigation2 },
+        { name: 'trips',     label: t('navTrips'),     Icon: Luggage },
         { name: 'itinerary', label: t('navItinerary'), Icon: Map },
         { name: 'plan',      label: t('navPlan'),      Icon: Route },
         { name: 'discover',  label: t('navDiscover'),  Icon: Compass },
@@ -30,6 +31,7 @@ function TabBar({ state, descriptors, navigation }: any) {
         { name: 'discover',  label: t('navDiscover'),  Icon: Compass },
         { name: 'plan',      label: t('navPlan'),      Icon: Route },
         { name: 'itinerary', label: t('navItinerary'), Icon: Map },
+        { name: 'trips',     label: t('navTrips'),     Icon: Luggage },
         { name: 'companion', label: t('navCompanion'), Icon: Navigation2 },
       ];
 
@@ -128,6 +130,7 @@ export default function TabLayout() {
         <Tabs.Screen name="discover" />
         <Tabs.Screen name="plan" />
         <Tabs.Screen name="itinerary" />
+        <Tabs.Screen name="trips" />
         <Tabs.Screen name="companion" />
       </Tabs>
     </View>
