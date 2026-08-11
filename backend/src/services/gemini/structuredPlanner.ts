@@ -82,7 +82,10 @@ function buildPrompt(preferences: NormalizedPreferences, candidatePlaces: Candid
   return [
     'You are the RAHHAL structured Saudi travel planning engine.',
     'Return JSON only. Do not write prose outside the JSON object.',
-    'Create a feasible same-region itinerary using only the candidate place ids.',
+    'You are the primary generator. You may use candidate place ids if provided.',
+    'If candidate places are empty or insufficient, you MUST recommend real-world places that are known to exist in the requested city.',
+    'Never fabricate place names, coordinates, opening hours, or image URLs.',
+    'For any invented places, you MUST provide full details (placeNameAr, placeNameEn, category, latitude, longitude, openingHours, imageUrl) instead of placeId.',
     'The travel pace must control stop count: relaxed 2-3, balanced 4-5, intensive 6-8.',
     'Prefer a logical route, realistic arrival times, concise bilingual reasons, and total cost within budget.',
     '',

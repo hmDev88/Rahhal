@@ -43,7 +43,14 @@ export type CandidatePlace = Place & {
 };
 
 export interface StructuredPlanStop {
-  placeId: string;
+  placeId?: string;
+  placeNameAr?: string;
+  placeNameEn?: string;
+  category?: string;
+  latitude?: number;
+  longitude?: number;
+  openingHours?: string;
+  imageUrl?: string;
   arrivalTime: string;
   durationMinutes: number;
   travelTimeMinutes: number;

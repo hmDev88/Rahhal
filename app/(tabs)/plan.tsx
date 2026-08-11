@@ -120,15 +120,15 @@ const CONSTRAINTS: Array<{ id: string; key: string; Icon: LucideIcon }> = [
 ];
 
 const SAUDI_CITIES = [
-  { id: 'riyadh', name: { ar: 'الرياض', en: 'Riyadh' } },
-  { id: 'jeddah', name: { ar: 'جدة', en: 'Jeddah' } },
-  { id: 'makkah', name: { ar: 'مكة المكرمة', en: 'Makkah' } },
-  { id: 'madinah', name: { ar: 'المدينة المنورة', en: 'Madinah' } },
-  { id: 'dammam', name: { ar: 'الدمام', en: 'Dammam' } },
-  { id: 'khobar', name: { ar: 'الخبر', en: 'Khobar' } },
-  { id: 'abha', name: { ar: 'أبها', en: 'Abha' } },
-  { id: 'taif', name: { ar: 'الطائف', en: 'Taif' } },
-  { id: 'alula', name: { ar: 'العلا', en: 'AlUla' } },
+  { id: 'Riyadh', name: { ar: 'الرياض', en: 'Riyadh' } },
+  { id: 'Jeddah', name: { ar: 'جدة', en: 'Jeddah' } },
+  { id: 'Makkah', name: { ar: 'مكة المكرمة', en: 'Makkah' } },
+  { id: 'Madinah', name: { ar: 'المدينة المنورة', en: 'Madinah' } },
+  { id: 'Dammam', name: { ar: 'الدمام', en: 'Dammam' } },
+  { id: 'Khobar', name: { ar: 'الخبر', en: 'Khobar' } },
+  { id: 'Abha', name: { ar: 'أبها', en: 'Abha' } },
+  { id: 'Taif', name: { ar: 'الطائف', en: 'Taif' } },
+  { id: 'AlUla', name: { ar: 'العلا', en: 'AlUla' } },
 ];
 
 const TOTAL_STEPS = 8;
@@ -276,14 +276,7 @@ export default function PlanScreen() {
     if (step < TOTAL_STEPS - 1) {
       setStep(step + 1);
     } else {
-      console.log('=== TRIP DATA COLLECTED ===');
-      console.log(JSON.stringify(preferences, null, 2));
-      console.log('===========================');
-      Alert.alert(
-        'Trip Data Collected',
-        'Check the console for the full UserPreferences object.',
-        [{ text: 'OK', onPress: () => exitPlan() }]
-      );
+      router.navigate('/generating');
     }
   };
   const goPrev = () => { if (step > 0) setStep(step - 1); };

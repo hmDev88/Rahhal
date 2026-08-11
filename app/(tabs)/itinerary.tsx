@@ -4,7 +4,7 @@
 
 import React, { useState } from 'react';
 import {
-  View, FlatList, Pressable, StyleSheet, Text, Modal, ScrollView,
+  View, FlatList, Pressable, StyleSheet, Text, Modal, ScrollView, Linking,
 } from 'react-native';
 import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -170,6 +170,18 @@ function StopCard({
 
           <View style={[styles.actionRow, { flexDirection: dir === 'rtl' ? 'row-reverse' : 'row' }]}>
             {[
+              { 
+                icon: MapPin, 
+                label: t('itineraryMap' as any) || (lang === 'ar' ? 'الخريطة' : 'Map'), 
+                onPress: () => {
+                  if (stop.latitude && stop.longitude) {
+                    Linking.openURL(`https://www.google.com/maps/search/?api=1&query=${stop.latitude},${stop.longitude}`);
+                  } else {
+                    Linking.openURL(`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(stop.name.en)}`);
+                  }
+                }, 
+                color: Colors.emeraldLight 
+              },
               { icon: RefreshCw, label: t('itineraryReplace'), onPress: onReplace, color: Colors.duneGold },
               { icon: Clock,     label: t('itineraryRetime'),  onPress: onRetime, color: Colors.sand },
               { icon: Trash2,    label: t('itineraryRemove'),  onPress: onRemove, color: '#D86A5E' },

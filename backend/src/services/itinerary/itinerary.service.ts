@@ -21,9 +21,7 @@ export async function generateAndPersistItinerary(
   const preferences = normalizePreferenceRequest(input);
   const candidatePlaces = await selectCandidatePlaces(client, preferences);
 
-  if (!candidatePlaces.length) {
-    throw new ApiError(422, 'No suitable places found for these preferences.', 'no_suitable_places');
-  }
+
 
   const warnings: string[] = [];
   let structuredPlan: StructuredItineraryPlan | null = null;
@@ -103,20 +101,47 @@ async function persistPlan(
       },
     });
 
-    await Promise.all(plan.stops.map((stop, index) => tx.tripStop.create({
-      data: {
-        tripId: trip.id,
-        placeId: stop.placeId,
-        order: index + 1,
-        arrivalTime: stop.arrivalTime,
-        durationMinutes: stop.durationMinutes,
-        travelTimeMinutes: stop.travelTimeMinutes,
-        estimatedCost: stop.estimatedCost,
-        reasonAr: stop.reasonAr,
-        reasonEn: stop.reasonEn,
-        status: 'scheduled',
-      },
-    })));
+    await Promise.all(plan.stops.map(async (stop, index) => {
+      let finalPlaceId = stop.placeId;
+      if (!finalPlaceId) {
+        const newPlaceId = `ai_gen_${Date.now()}_${index}`;
+        await tx.place.create({
+          data: {
+            id: newPlaceId,
+            nameAr: stop.placeNameAr || 'موقع جديد',
+            nameEn: stop.placeNameEn || 'New Place',
+            category: stop.category || 'local_experience',
+            city: preferences.city || 'Unknown',
+            region: preferences.region || 'Unknown',
+            latitude: stop.latitude || 24.7136,
+            longitude: stop.longitude || 46.6753,
+            image: stop.imageUrl || 'https://images.unsplash.com/photo-1542051812871-7575008b49e6?auto=format&fit=crop&q=80&w=1200',
+            estimatedCost: stop.estimatedCost,
+            visitDurationMinutes: stop.durationMinutes,
+            openingHours: stop.openingHours || 'Open 24 Hours',
+            accessibility: 'unknown',
+            availability: 'available',
+            sourceType: 'ai_generated',
+          },
+        });
+        finalPlaceId = newPlaceId;
+      }
+
+      return tx.tripStop.create({
+        data: {
+          tripId: trip.id,
+          placeId: finalPlaceId,
+          order: index + 1,
+          arrivalTime: stop.arrivalTime,
+          durationMinutes: stop.durationMinutes,
+          travelTimeMinutes: stop.travelTimeMinutes,
+          estimatedCost: stop.estimatedCost,
+          reasonAr: stop.reasonAr,
+          reasonEn: stop.reasonEn,
+          status: 'scheduled',
+        },
+      });
+    }));
 
     const loaded = await tx.trip.findUnique({
       where: { id: trip.id },

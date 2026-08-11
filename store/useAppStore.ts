@@ -20,7 +20,7 @@ import {
 } from '../services/api.service';
 
 const DEFAULT_PREFERENCES: UserPreferences = {
-  city:               'riyadh',
+  city:               'Riyadh',
   goal:               'culture',
   interests:          [],
   budget:             'mid',
@@ -385,8 +385,7 @@ export const useAppStore = create<AppState>((set, get) => ({
       get().setItinerary(itin);
       set({ isLoadingApi: false, apiError: null });
     } catch (err: any) {
-      console.warn('Backend generation failed, fallback to mock itinerary:', err.message);
-      get().setItinerary(createMockItinerary(currentPreferences));
+      console.warn('Backend generation failed:', err.message);
       set({ isLoadingApi: false, apiError: err.message || 'Failed to generate from API' });
     }
   },

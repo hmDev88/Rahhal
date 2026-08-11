@@ -171,6 +171,7 @@ async function requestJson<T>(path: string, init: RequestInit = {}): Promise<T> 
 function buildGenerationRequest(preferences: UserPreferences) {
   const start = '16:00';
   return {
+    city: preferences.city,
     goal: preferences.goal,
     interests: preferences.interests,
     hours: preferences.hours,

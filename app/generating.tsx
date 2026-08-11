@@ -4,7 +4,7 @@
 
 import { useEffect, useState, useRef } from 'react';
 import {
-  Animated, Easing as RNEasing, View, StyleSheet,
+  Animated, Easing as RNEasing, View, StyleSheet, Pressable,
 } from 'react-native';
 import { router } from 'expo-router';
 import { useAppStore } from '../store/useAppStore';
@@ -55,7 +55,11 @@ export default function GeneratingScreen() {
     transform: [{ scale: pulseAnim }],
   };
 
+  const apiError = useAppStore((s) => s.apiError);
+
   useEffect(() => {
+    if (apiError) return; // Don't run intervals if we are in an error state
+
     setIsGenerating(true);
     const timer = setInterval(() => {
       setStep((prev) => {
@@ -64,14 +68,27 @@ export default function GeneratingScreen() {
         setTimeout(async () => {
           const fetchApi = useAppStore.getState().fetchItineraryFromApi;
           await fetchApi();
-          setIsGenerating(false);
-          router.replace('/(tabs)/itinerary');
+          const currentError = useAppStore.getState().apiError;
+          if (!currentError) {
+            setIsGenerating(false);
+            router.replace('/(tabs)/itinerary');
+          }
         }, 600);
         return prev;
       });
     }, STEP_DURATION);
     return () => clearInterval(timer);
-  }, [setIsGenerating, steps.length]);
+  }, [setIsGenerating, steps.length, apiError]);
+
+  const retry = () => {
+    useAppStore.setState({ apiError: null });
+    setStep(0);
+  };
+
+  const goHome = () => {
+    useAppStore.setState({ apiError: null });
+    router.replace('/(tabs)/discover');
+  };
 
   // Progress width
   const progress = ((step + 1) / steps.length) * 100;
@@ -118,9 +135,29 @@ export default function GeneratingScreen() {
       </View>
 
       {/* Progress bar */}
-      <View style={styles.progressTrack}>
-        <Animated.View style={[styles.progressFill, { width: `${progress}%` }]} />
-      </View>
+      {!apiError ? (
+        <View style={styles.progressTrack}>
+          <Animated.View style={[styles.progressFill, { width: `${progress}%` }]} />
+        </View>
+      ) : (
+        <View style={{ alignItems: 'center', width: '100%', gap: Spacing.px4 }}>
+          <RahhalText lang={lang} size="sm" color={Colors.error} textAlign="center">
+            {apiError}
+          </RahhalText>
+          <View style={{ flexDirection: 'column', gap: Spacing.px3, marginTop: Spacing.px2, width: '100%' }}>
+            <Pressable style={styles.homeBtn} onPress={goHome}>
+              <RahhalText lang={lang} size="md" weight="medium" color={Colors.textSecondary}>
+                {lang === 'ar' ? 'العودة الى الرئيسية' : 'Return to Home'}
+              </RahhalText>
+            </Pressable>
+            <Pressable style={styles.retryBtn} onPress={retry}>
+              <RahhalText lang={lang} size="md" weight="bold" color={Colors.inkDeep}>
+                {lang === 'ar' ? 'حاول مرة أخرى' : 'Try Again'}
+              </RahhalText>
+            </Pressable>
+          </View>
+        </View>
+      )}
 
       {/* Mock data notice */}
       <RahhalText lang={lang} size="xs" color={Colors.textMuted} textAlign="center" style={{ marginTop: Spacing.px4 }}>
@@ -217,5 +254,23 @@ const styles = StyleSheet.create({
     height: '100%',
     backgroundColor: Colors.goldLight,
     borderRadius: Radius.full,
+  },
+  retryBtn: {
+    backgroundColor: Colors.goldLight,
+    paddingHorizontal: Spacing.px6,
+    paddingVertical: Spacing.px3,
+    borderRadius: Radius.xl,
+    alignItems: 'center',
+    width: '100%',
+  },
+  homeBtn: {
+    backgroundColor: 'transparent',
+    borderWidth: 1,
+    borderColor: Colors.inkBorder,
+    paddingHorizontal: Spacing.px6,
+    paddingVertical: Spacing.px3,
+    borderRadius: Radius.xl,
+    alignItems: 'center',
+    width: '100%',
   },
 });
