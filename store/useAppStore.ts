@@ -12,7 +12,9 @@ import {
   createMockItinerary, MOCK_SMART_BELL, MOCK_ADAPT_EVENT,
 } from '../data/mockData';
 import {
-  fetchItineraryFromBackend,
+  confirmAlternativeStopOnBackend,
+  fetchSmartBellFromBackend,
+  generateItineraryFromBackend,
   fetchPlanningStepConfigFromBackend,
   fetchAlternativeStopFromBackend,
 } from '../services/api.service';
@@ -144,7 +146,7 @@ interface AppState {
   // ---- Smart Bell ----
   smartBellEvent: SmartBellEvent | null;
   showSmartBell: boolean;
-  triggerSmartBell: () => void;
+  triggerSmartBell: () => void | Promise<void>;
   acceptBell: () => void;
   dismissBell: () => void;
   bellHistory: SmartBellEvent[];
@@ -153,7 +155,7 @@ interface AppState {
   adaptEvent: AdaptEvent | null;
   showAdaptModal: boolean;
   triggerAdapt: () => void;
-  acceptAdapt: () => void;
+  acceptAdapt: () => void | Promise<void>;
   dismissAdapt: () => void;
 
   // ---- Completed Trips (رحلاتي المكتملة) ----
@@ -165,7 +167,7 @@ interface AppState {
   isLoadingApi: boolean;
   apiError: string | null;
   planningStepTheme: { backgroundColor: string; textureOpacity: number; footerBackgroundColor: string } | null;
-  fetchItineraryFromApi: (tripId?: string) => Promise<void>;
+  fetchItineraryFromApi: () => Promise<void>;
   fetchPlanningStepConfig: (step: number) => Promise<any>;
   fetchSmartAlternativeStop: (stopId?: string, reason?: string) => Promise<any>;
 }
@@ -197,7 +199,7 @@ export const useAppStore = create<AppState>((set, get) => ({
 
   setItinerary: (itin) => {
     const stops = reflowStops(itin.stops);
-    set({ itinerary: itineraryPatch(itin, stops), stops });
+    set({ itinerary: itineraryPatch(itin, stops), stops, currentStopIndex: 0 });
   },
 
   addStop: (stop, atIndex) =>
@@ -247,8 +249,34 @@ export const useAppStore = create<AppState>((set, get) => ({
   showSmartBell: false,
   bellHistory: [],
 
-  triggerSmartBell: () =>
-    set({ smartBellEvent: MOCK_SMART_BELL, showSmartBell: true }),
+  triggerSmartBell: async () => {
+    const itin = get().itinerary;
+    const current = get().stops[get().currentStopIndex];
+
+    if (!itin || !current) {
+      set({ smartBellEvent: MOCK_SMART_BELL, showSmartBell: true });
+      return;
+    }
+
+    try {
+      const event = await fetchSmartBellFromBackend(itin.id, {
+        latitude: current.latitude,
+        longitude: current.longitude,
+        remainingTimeMinutes: 47,
+        currentStopId: current.id,
+      });
+
+      if (!event) {
+        set({ smartBellEvent: null, showSmartBell: false });
+        return;
+      }
+
+      set({ smartBellEvent: event, showSmartBell: true });
+    } catch (err: any) {
+      console.warn('Smart Bell API failed, fallback to mock bell:', err.message);
+      set({ smartBellEvent: MOCK_SMART_BELL, showSmartBell: true });
+    }
+  },
 
   acceptBell: () => {
     const ev = get().smartBellEvent;
@@ -276,14 +304,38 @@ export const useAppStore = create<AppState>((set, get) => ({
   triggerAdapt: () =>
     set({ adaptEvent: MOCK_ADAPT_EVENT, showAdaptModal: true }),
 
-  acceptAdapt: () => {
+  acceptAdapt: async () => {
     const ev = get().adaptEvent;
     if (!ev) return;
+
+    const itin = get().itinerary;
+    if (itin && ev.proposalId) {
+      try {
+        const confirmedItinerary = await confirmAlternativeStopOnBackend(itin.id, ev.proposalId, false);
+        if (confirmedItinerary) {
+          get().setItinerary(confirmedItinerary);
+          set({ showAdaptModal: false });
+          return;
+        }
+      } catch (err: any) {
+        console.warn('Dynamic Adapt confirmation failed, applying local fallback:', err.message);
+      }
+    }
+
     get().replaceStop(ev.affectedStopId, ev.alternative);
     set({ showAdaptModal: false });
   },
 
-  dismissAdapt: () => set({ showAdaptModal: false }),
+  dismissAdapt: () => {
+    const ev = get().adaptEvent;
+    const itin = get().itinerary;
+    if (itin && ev?.proposalId) {
+      confirmAlternativeStopOnBackend(itin.id, ev.proposalId, true).catch((err: any) => {
+        console.warn('Dynamic Adapt keep-current confirmation failed:', err.message);
+      });
+    }
+    set({ showAdaptModal: false });
+  },
 
   // ---- Completed Trips (رحلاتي المكتملة) ----
   completedTrips: [],
@@ -324,15 +376,17 @@ export const useAppStore = create<AppState>((set, get) => ({
   apiError: null,
   planningStepTheme: null,
 
-  fetchItineraryFromApi: async (tripId = 'al-ula-exploration-1') => {
+  fetchItineraryFromApi: async () => {
     set({ isLoadingApi: true, apiError: null });
+    const currentPreferences = get().preferences;
     try {
-      const itin = await fetchItineraryFromBackend(tripId);
+      const itin = await generateItineraryFromBackend(currentPreferences);
       get().setItinerary(itin);
-      set({ isLoadingApi: false });
+      set({ isLoadingApi: false, apiError: null });
     } catch (err: any) {
-      console.warn('API Fetch failed, fallback to mock itinerary:', err.message);
-      set({ isLoadingApi: false, apiError: err.message || 'Failed to fetch from API' });
+      console.warn('Backend generation failed, fallback to mock itinerary:', err.message);
+      get().setItinerary(createMockItinerary(currentPreferences));
+      set({ isLoadingApi: false, apiError: err.message || 'Failed to generate from API' });
     }
   },
 
@@ -350,7 +404,18 @@ export const useAppStore = create<AppState>((set, get) => ({
   fetchSmartAlternativeStop: async (stopId?: string, reason = 'traffic') => {
     try {
       const itin = get().itinerary;
-      const tripId = itin?.id || 'al-ula-exploration-1';
+      if (!itin) throw new Error('No active itinerary');
+
+      const targetStopId = stopId || get().stops[get().currentStopIndex]?.id;
+      if (!targetStopId) throw new Error('No active stop');
+
+      const adaptEvent = await fetchAlternativeStopFromBackend(itin.id, targetStopId, reason);
+      set({ adaptEvent, showAdaptModal: true });
+      return adaptEvent;
+
+      /*
+      const itin = get().itinerary;
+      const tripId = itin?.id || 'legacy-trip-id';
       const targetStopId = stopId || get().stops[get().currentStopIndex]?.id || '3ec74507-1201-49db-8701-eb636347be61';
 
       const data = await fetchAlternativeStopFromBackend(tripId, targetStopId, reason);
@@ -388,6 +453,7 @@ export const useAppStore = create<AppState>((set, get) => ({
 
       set({ adaptEvent: adaptEv, showAdaptModal: true });
       return data;
+      */
     } catch (err: any) {
       console.warn('Alternative stop API call failed, fallback to mock adapt:', err.message);
       get().triggerAdapt();

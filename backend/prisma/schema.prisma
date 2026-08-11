@@ -1,0 +1,130 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Place {
+  id                   String   @id
+  nameAr               String
+  nameEn               String
+  category             String
+  city                 String
+  region               String
+  latitude             Float
+  longitude            Float
+  image                String
+  estimatedCost        Int
+  visitDurationMinutes Int
+  openingHours         String
+  accessibility        String
+  availability         String
+  sourceType           String
+  updatedAt            DateTime @updatedAt
+
+  tripStops          TripStop[]
+  contextSuggestions ContextSuggestion[]
+  replacementFor     TripAdaptation[]
+
+  @@index([city])
+  @@index([region])
+  @@index([category])
+  @@index([availability])
+}
+
+model Trip {
+  id                   String   @id @default(cuid())
+  goal                 String
+  pace                 String
+  budget               String
+  companions           String
+  startTime            String
+  endTime              String
+  estimatedCost        Int
+  totalDurationMinutes Int
+  status               String   @default("active")
+  createdAt            DateTime @default(now())
+  updatedAt            DateTime @updatedAt
+
+  preferences        UserPreferences?
+  stops              TripStop[]
+  contextSuggestions ContextSuggestion[]
+  adaptations        TripAdaptation[]
+}
+
+model TripStop {
+  id                String @id @default(cuid())
+  tripId            String
+  placeId           String
+  order             Int
+  arrivalTime       String
+  durationMinutes   Int
+  travelTimeMinutes Int
+  estimatedCost     Int
+  reasonAr          String
+  reasonEn          String
+  status            String @default("scheduled")
+
+  trip  Trip  @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  place Place @relation(fields: [placeId], references: [id])
+
+  @@unique([tripId, order])
+  @@index([tripId])
+  @@index([placeId])
+}
+
+model UserPreferences {
+  id            String   @id @default(cuid())
+  tripId        String   @unique
+  goal          String
+  interests     String
+  availableTime String
+  budget        String
+  companions    String
+  pace          String
+  constraints   String
+  createdAt     DateTime @default(now())
+
+  trip Trip @relation(fields: [tripId], references: [id], onDelete: Cascade)
+}
+
+model ContextSuggestion {
+  id                   String   @id @default(cuid())
+  tripId               String
+  placeId              String?
+  suggest              Boolean
+  distanceMinutes      Int?
+  requiredTimeMinutes  Int?
+  remainingTimeMinutes Int?
+  affectsNextStop      Boolean?
+  goalMatch            Boolean?
+  reasonAr             String?
+  reasonEn             String?
+  createdAt            DateTime @default(now())
+
+  trip  Trip   @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  place Place? @relation(fields: [placeId], references: [id])
+
+  @@index([tripId])
+}
+
+model TripAdaptation {
+  id                 String    @id @default(cuid())
+  tripId             String
+  affectedStopId     String
+  replacementPlaceId String
+  reason             String
+  impact             String
+  status             String    @default("proposed")
+  createdAt          DateTime  @default(now())
+  confirmedAt        DateTime?
+
+  trip             Trip  @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  replacementPlace Place @relation(fields: [replacementPlaceId], references: [id])
+
+  @@index([tripId])
+  @@index([status])
+}

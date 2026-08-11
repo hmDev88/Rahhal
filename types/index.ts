@@ -25,6 +25,7 @@ export interface L10n {
 
 export interface Stop {
   id: string;
+  tripStopId?: string;
   name: L10n;
   category: L10n;
   description: L10n;
@@ -36,6 +37,9 @@ export interface Stop {
   reason: L10n;              // Why it matches the user's goal
   address?: L10n;
   openHours?: L10n;
+  latitude?: number;
+  longitude?: number;
+  sourceType?: 'sample' | 'estimated' | 'verified' | 'live';
   isFree?: boolean;
   isVerified?: boolean;
 }
@@ -49,6 +53,9 @@ export interface Itinerary {
   totalCost: L10n;
   stops: Stop[];
   generatedAt: string;
+  estimatedCost?: number;
+  totalDurationMinutes?: number;
+  generationSource?: 'gemini' | 'fallback';
 }
 
 export interface UserPreferences {
@@ -77,14 +84,18 @@ export interface SmartBellEvent {
 export type DisruptionType =
   | 'traffic'
   | 'closure'
+  | 'destination_closed'
   | 'overcrowding'
   | 'weather'
   | 'delay'
   | 'fatigue'
-  | 'budget';
+  | 'budget'
+  | 'budget_change';
 
 export interface AdaptEvent {
   id: string;
+  proposalId?: string;
+  replacementPlaceId?: string;
   disruptionType: DisruptionType;
   trigger: L10n;
   description: L10n;
@@ -126,4 +137,3 @@ export type AppScreen =
   | 'companion'
   | 'trips'
   | 'profile';
-

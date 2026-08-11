@@ -8,7 +8,11 @@
     "ios": "expo start --ios",
     "web": "expo start --web",
     "tunnel": "expo start --tunnel",
-    "team": "expo start --clear --tunnel"
+    "team": "expo start --clear --tunnel",
+    "backend:dev": "npm --prefix backend run dev",
+    "backend:db:migrate": "npm --prefix backend run db:migrate",
+    "backend:db:seed": "npm --prefix backend run db:seed",
+    "backend:test": "npm --prefix backend test"
   },
   "dependencies": {
     "@expo-google-fonts/inter": "^0.4.2",

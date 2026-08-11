@@ -9,7 +9,6 @@ import {
 import { router } from 'expo-router';
 import { useAppStore } from '../store/useAppStore';
 import { useTranslation } from '../localization';
-import { createMockItinerary } from '../data/mockData';
 import { Colors, Spacing, Radius, Typography } from '../constants/tokens';
 import { RahhalText } from '../components/ui';
 import { RahhalLogo } from '../components/RahhalLogo';
@@ -19,8 +18,6 @@ const STEP_DURATION = 950;
 
 export default function GeneratingScreen() {
   const lang = useAppStore((s) => s.lang);
-  const preferences = useAppStore((s) => s.preferences);
-  const setItinerary = useAppStore((s) => s.setItinerary);
   const setIsGenerating = useAppStore((s) => s.setIsGenerating);
   const { t } = useTranslation(lang);
   const [step, setStep] = useState(0);
@@ -66,11 +63,7 @@ export default function GeneratingScreen() {
         clearInterval(timer);
         setTimeout(async () => {
           const fetchApi = useAppStore.getState().fetchItineraryFromApi;
-          try {
-            await fetchApi('al-ula-exploration-1');
-          } catch (e) {
-            setItinerary(createMockItinerary(preferences));
-          }
+          await fetchApi();
           setIsGenerating(false);
           router.replace('/(tabs)/itinerary');
         }, 600);
@@ -78,7 +71,7 @@ export default function GeneratingScreen() {
       });
     }, STEP_DURATION);
     return () => clearInterval(timer);
-  }, [preferences, setIsGenerating, setItinerary, steps.length]);
+  }, [setIsGenerating, steps.length]);
 
   // Progress width
   const progress = ((step + 1) / steps.length) * 100;

@@ -1,298 +1,200 @@
-# RAHHAL | رحّال
+# RAHHAL
 
-**An Intelligent Saudi Travel Companion**
+RAHHAL is a bilingual Saudi travel companion built with Expo, React Native, Express, Prisma, SQLite, and Gemini.
 
-> "لا نخطط لك الرحلة فقط ... نرافقك فيها"  
-> "We don't just plan your trip... we accompany you on it."
+The app generates personalized Saudi itineraries, saves trips in a local database, suggests nearby context-aware stops with Smart Bell, and supports Dynamic Adapt itinerary replacement proposals.
 
-RAHHAL is a bilingual Arabic/English travel companion designed to help users plan personalized trips and accompany them throughout their journey.
+## Features
 
-The current version is a frontend prototype built with React Native, Expo, Expo Router, Zustand, and TypeScript.
-
----
-
-## Running RAHHAL with Expo Go
-
-### Prerequisites
-
-1. Install **Expo Go** on your iPhone or Android device.
-2. Install **Node.js** and npm on the development machine.
-3. Make sure the project dependencies are installed.
-
-> When using LAN mode, the phone and development machine should be connected to the same local network.  
-> If they are on different networks, use Expo Tunnel mode instead.
-
-### Install Dependencies
-
-```bash
-cd rahhal-expo
-npm install
-```
-
-### Start the Development Server
-
-```bash
-npx expo start
-```
-
-or:
-
-```bash
-npm start
-```
-
-### Open on Your Phone
-
-**iOS**
-- Open the Camera app.
-- Scan the QR code displayed by Expo.
-- Open the project in Expo Go.
-
-**Android**
-- Open Expo Go.
-- Tap **Scan QR Code**.
-- Scan the QR code displayed by Expo.
-
----
-
-## Testing Across Different Networks
-
-The phone and development machine do **not** need to be connected to the same Wi-Fi when using Expo Tunnel.
-
-Run:
-
-```bash
-npx expo start --tunnel
-```
-
-or:
-
-```bash
-npm run tunnel
-```
-
-Tunnel mode allows team members to open the development project from another network using Expo Go.
-
-> The development machine and Expo server must remain running while testing through Expo Go.
-
----
-
-## Testing Checklist
-
-Use the following flow to validate the current prototype:
-
-| Feature | Test |
-|---|---|
-| **Discover** | Open the app and browse destinations, cities, and popular stops |
-| **Personalization** | Open Plan and select goals, interests, available time, budget, group, pace, and constraints |
-| **Trip Generation** | Generate a personalized itinerary and verify the generation flow |
-| **Dynamic Itinerary** | Test different trip durations and travel paces and verify that the generated number of stops changes appropriately |
-| **Itinerary** | Review all generated stops, edit available stop options, remove stops, and start the trip |
-| **Live Companion** | Review the simulated route, stop progress, map markers, and upcoming stops |
-| **Language** | Switch between Arabic and English and verify RTL/LTR behavior |
-
----
+- Expo Go compatible mobile app
+- Arabic and English UI support
+- Personalized itinerary generation
+- Gemini structured-output planning on the backend
+- Safe fallback planner when Gemini is unavailable
+- SQLite database with seeded Saudi tourism places
+- Trip persistence with Prisma
+- Smart Bell contextual suggestions
+- Dynamic Adapt non-destructive replanning
 
 ## Project Structure
 
 ```text
-rahhal-expo/
-├── app/
-│   ├── _layout.tsx
-│   ├── index.tsx
-│   ├── generating.tsx
-│   └── (tabs)/
-│       ├── _layout.tsx
-│       ├── discover.tsx
-│       ├── plan.tsx
-│       ├── itinerary.tsx
-│       └── companion.tsx
-│
-├── assets/
-│   └── branding/
-│
-├── components/
-│   ├── DesertEnvironment.tsx
-│   ├── RahhalImage.tsx
-│   ├── RahhalLogo.tsx
-│   └── ui.tsx
-│
-├── constants/
-│   └── tokens.ts
-│
-├── data/
-│   └── mockData.ts
-│
-├── features/
-│   ├── companion/
-│   ├── itinerary/
-│   └── personalization/
-│
-├── localization/
-│   ├── ar.ts
-│   ├── en.ts
-│   └── index.ts
-│
-├── store/
-│   └── useAppStore.ts
-│
-├── types/
-│   └── index.ts
-│
-├── AGENTS.md
-├── app.json
-├── package.json
-├── package-lock.json
-└── tsconfig.json
+Rahhal-main/
+  app/                 Expo Router screens
+  components/          React Native UI components
+  data/                Demo-safe frontend mock data
+  services/            Frontend API client
+  store/               Zustand app state
+  types/               Frontend TypeScript models
+  backend/
+    src/
+      routes/          Express API routes
+      services/        Gemini, itinerary, Smart Bell, Dynamic Adapt
+      schemas/         Request and Gemini output validation
+      database/        Prisma client and seed data
+    prisma/
+      schema.prisma
+      migrations/
+      seed.ts
 ```
 
-The active application routes are managed through **Expo Router** inside the `app/` directory.
+## Requirements
 
----
+- Node.js 20 or newer
+- npm
+- Expo Go app on your phone
 
-## Technology Stack
+## Environment Setup
 
-| Technology | Usage |
-|---|---|
-| **React Native** | Mobile application UI |
-| **Expo** | Development and mobile runtime |
-| **Expo Router** | File-based navigation |
-| **TypeScript** | Type-safe application development |
-| **Zustand** | Global application state |
-| **React Native SVG** | Visual route and map simulation |
-
----
-
-## Integration Status
-
-RAHHAL currently uses local mock data and simulated integrations for prototype development.
-
-Real integrations will be introduced progressively as the project moves toward production.
-
-| Integration | Current Status |
-|---|---|
-| **AI / Gemini API** | Simulated locally — real AI integration planned |
-| **Maps & Routing** | Simulated route/map experience — real maps and routing planned |
-| **Geolocation** | Mock coordinates — device GPS integration planned |
-| **Smart Bell** | Prototype / simulated — real integration coming soon |
-| **Dynamic Adaptation** | Prototype / simulated — real-time adaptation planned |
-| **Tourism Data** | Local bilingual mock dataset — real tourism data integration planned |
-
-**No API keys are currently required to run the prototype.**
-
----
-
-## Current Prototype Notes
-
-### AI Trip Generation
-
-Trip generation is currently performed locally using application logic and mock tourism data.
-
-The prototype considers factors such as:
-
-- Available trip time
-- Travel pace
-- Interests
-- Goals
-- Budget
-- Travel group
-- User constraints
-
-The number of itinerary stops is generated dynamically based on the available time and selected travel pace.
-
-### Maps & Routing
-
-The current map experience is simulated locally.
-
-It supports dynamic itinerary stop markers and route visualization without requiring an external map provider.
-
-A real mapping and routing service can be integrated in a later development phase.
-
-### Geolocation
-
-The current prototype uses mock location coordinates.
-
-Device GPS integration is planned for a future version.
-
-### Smart Bell
-
-Smart Bell is currently in the prototype stage.
-
-The real integration is planned for an upcoming development phase.
-
-### Dynamic Adaptation
-
-Dynamic Adaptation is currently simulated for prototype testing.
-
-Future versions are intended to react to real trip conditions and update the itinerary accordingly.
-
-### Tourism Data
-
-The current prototype uses local bilingual mock tourism data.
-
-A production version can later connect to verified tourism data sources and backend services.
-
----
-
-## Arabic & English Support
-
-RAHHAL supports both:
-
-- Arabic — RTL
-- English — LTR
-
-The interface, navigation, cards, actions, and itinerary experience are designed to adapt to the selected language direction.
-
----
-
-## Expo Go Notes
-
-Expo Go is currently used for development and prototype testing.
-
-When using Expo Go:
-
-- The development server must remain running.
-- LAN mode normally requires the phone and computer to be reachable on the same local network.
-- Tunnel mode allows testing from different networks.
-- Some future native integrations may require a Development Build or standalone application instead of Expo Go.
-
----
-
-## Future Distribution
-
-For persistent team testing without requiring the developer's computer and Metro server to remain online, RAHHAL can later use an **EAS Preview Build**.
-
-After EAS has been configured for the project:
+Create a frontend `.env` file in the project root:
 
 ```bash
-npm install -g eas-cli
-eas login
-eas build --platform all --profile preview
+EXPO_PUBLIC_API_URL=http://YOUR_COMPUTER_LAN_IP:4000/api/v1
 ```
 
-This can provide installable test builds that do not depend on the local Expo development server.
+For Android emulator you can often use:
 
----
-## Brand
+```bash
+EXPO_PUBLIC_API_URL=http://10.0.2.2:4000/api/v1
+```
 
-**RAHHAL | رحّال** combines Saudi-inspired visual identity with intelligent trip planning and live travel assistance.
+Create a backend `backend/.env` file:
 
-### Brand Taglines
+```bash
+PORT=4000
+DATABASE_URL="file:./dev.db"
+GEMINI_API_KEY=your_gemini_key_here
+GEMINI_MODEL=gemini-flash-latest
+```
 
-**Core**
+Do not put `GEMINI_API_KEY` in any `EXPO_PUBLIC_*` variable. Expo public variables are bundled into the mobile app.
 
-لا نخطط لك الرحلة فقط ... نرافقك فيها
+## Backend Setup
 
-_We don't just plan your trip... we accompany you on it._
+```bash
+cd backend
+npm install
+npm run db:migrate
+npm run db:seed
+npm run dev
+```
 
-**Smart Bell**
+The backend runs at:
 
-ما راح أخليك تفوّت تجربة مناسبة لك
+```text
+http://localhost:4000
+```
 
-_Don't miss an experience that's right for you._
+Health check:
 
-**Dynamic Adaptation**
+```text
+http://localhost:4000/health
+```
 
-لا نغير هدف رحلتك ... نغيّر الطريق إليه
+## Frontend Setup
 
-_We don't change the goal of your journey... we change the way to reach it._
+In another terminal:
+
+```bash
+npm install
+npm start
+```
+
+## Run On A Phone With Expo Go
+
+1. Connect your phone and computer to the same Wi-Fi network.
+2. Find your computer LAN IP address.
+3. Set root `.env` to:
+
+```bash
+EXPO_PUBLIC_API_URL=http://YOUR_COMPUTER_LAN_IP:4000/api/v1
+```
+
+4. Start the backend:
+
+```bash
+cd backend
+npm run dev
+```
+
+5. Start Expo from the project root:
+
+```bash
+npm start -- --host lan
+```
+
+6. Scan the QR code with Expo Go.
+
+If the phone cannot reach the backend, allow Node.js through Windows Firewall and confirm this URL works from the computer:
+
+```text
+http://YOUR_COMPUTER_LAN_IP:4000/health
+```
+
+## Useful Commands
+
+From the project root:
+
+```bash
+npm run backend:dev
+npm run backend:db:migrate
+npm run backend:db:seed
+npm run backend:test
+npx tsc --noEmit
+```
+
+From `backend/`:
+
+```bash
+npm run dev
+npm run build
+npm test
+npm run db:migrate
+npm run db:seed
+```
+
+## Gemini Integration
+
+The backend uses Gemini structured output for itinerary planning.
+
+Gemini receives traveler preferences and candidate places from SQLite, then returns JSON containing stop IDs, order, timing, duration, estimated cost, and bilingual reasons. The backend validates this JSON before saving it.
+
+If Gemini is not configured or the request fails, the backend falls back to a deterministic database-backed planner so the app can still run.
+
+Current default model:
+
+```text
+gemini-flash-latest
+```
+
+## Core API
+
+```text
+POST   /api/v1/itineraries/generate
+GET    /api/v1/places
+GET    /api/v1/places/:id
+GET    /api/v1/trips/:id
+PATCH  /api/v1/trips/:id
+DELETE /api/v1/trips/:id
+PATCH  /api/v1/trips/:id/stops/:stopId
+DELETE /api/v1/trips/:id/stops/:stopId
+POST   /api/v1/trips/:id/stops/:stopId/replace
+POST   /api/v1/trips/:id/context
+POST   /api/v1/trips/:id/replan
+POST   /api/v1/trips/:id/replan/confirm
+```
+
+Pace rules:
+
+```text
+relaxed   -> 2 to 3 stops
+balanced  -> 4 to 5 stops
+intensive -> 6 to 8 stops
+```
+
+## Safety Notes
+
+- `.env` files are ignored by Git.
+- SQLite local database files are ignored by Git.
+- `node_modules` is ignored by Git.
+- Gemini keys must stay only on the backend.

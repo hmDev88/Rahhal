@@ -1,3 +1,27 @@
-# Expo HAS CHANGED
+# RAHHAL Project Rules
 
-Read the exact versioned docs at https://docs.expo.dev/versions/v54.0.0/ before writing any code.
+- Preserve the existing RAHHAL Expo frontend.
+- Do not redesign working screens unless explicitly requested.
+- Expo Go compatibility is mandatory.
+- Arabic RTL and English LTR must remain supported.
+- Arabic is a first-class language.
+- Never expose API keys or database secrets in frontend code.
+- Backend-only secrets must remain server-side.
+- Keep frontend, backend, database, services, schemas, and types modular.
+- Reuse existing frontend TypeScript models where practical.
+- Gemini must be used as a structured planning engine, not a generic chatbot.
+- Gemini output must be validated before persistence or frontend delivery.
+- External failures must not break the demo.
+- Preserve the existing mock itinerary generator as a fallback.
+- Smart Bell must remain contextual and non-intrusive.
+- Smart Bell should return at most one high-value contextual recommendation.
+- Dynamic Adapt must never modify an itinerary without explicit user confirmation.
+- Travel Pace must affect itinerary size.
+- Avoid unnecessary dependencies and infrastructure complexity.
+- Prefer simple, hackathon-safe implementations.
+- Do not introduce unrelated features.
+- Do not modify working UI unless required for backend integration.
+- Never commit secrets.
+- Keep `.env` files out of Git.
+- The existing frontend must remain usable even when backend/Gemini is temporarily unavailable.
+- Read the exact Expo SDK documentation for version `~54.0.0` before making Expo-specific changes that depend on current SDK behavior.
