@@ -59,6 +59,7 @@ export interface Itinerary {
 }
 
 export interface UserPreferences {
+  city: string;
   goal: TravelGoal;
   interests: string[];
   budget: BudgetTier;

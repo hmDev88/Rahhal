@@ -51,6 +51,8 @@ const ar = {
   discoverSeeAll:   'عرض الكل',
 
   // Onboarding / Personalization
+  personStep0Title:   'إلى أين تود السفر؟',
+  personStep0Sub:     'اختر مدينة سعودية لتبدأ رحلتك',
   personStep1Title:   'ما هو هدفك الأساسي من الرحلة؟',
   personStep1Sub:     'رحّال يبني رحلتك بناءً على هدفك، وليس مجرد أماكن مشهورة',
   personStep2Title:   'ما هي اهتماماتك؟',
@@ -72,6 +74,7 @@ const ar = {
   personExit:         'إغلاق التخطيط',
   personStepOf:       'خطوة {current} من {total}',
   summaryTitle:        'ملخص رحلتك',
+  summaryCity:         'المدينة',
   summaryGoal:         'الهدف',
   summaryBudget:       'الميزانية',
   summaryTime:         'الوقت',

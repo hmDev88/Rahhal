@@ -51,6 +51,8 @@ const en = {
   discoverSeeAll:   'See all',
 
   // Onboarding / Personalization
+  personStep0Title:   'Where would you like to go?',
+  personStep0Sub:     'Select a Saudi city to begin your journey',
   personStep1Title:   'What is your primary travel goal?',
   personStep1Sub:     'RAHHAL plans around your intent, not just popular lists',
   personStep2Title:   'What are your interests?',
@@ -72,6 +74,7 @@ const en = {
   personExit:         'Close planner',
   personStepOf:       'Step {current} of {total}',
   summaryTitle:        'Your Trip Summary',
+  summaryCity:         'City',
   summaryGoal:         'Goal',
   summaryBudget:       'Budget',
   summaryTime:         'Time',

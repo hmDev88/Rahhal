@@ -4,7 +4,7 @@
 
 import React, { useEffect, useState } from 'react';
 import {
-  View, ScrollView, Pressable, StyleSheet, Text,
+  View, ScrollView, Pressable, StyleSheet, Text, Alert,
 } from 'react-native';
 import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -34,6 +34,7 @@ import {
   Landmark,
   Leaf,
   Lock,
+  MapPin,
   Mountain,
   Moon,
   Palette,
@@ -118,7 +119,19 @@ const CONSTRAINTS: Array<{ id: string; key: string; Icon: LucideIcon }> = [
   { id: 'quiet-places',  key: 'constraintQuietPlaces',  Icon: VolumeX },
 ];
 
-const TOTAL_STEPS = 7;
+const SAUDI_CITIES = [
+  { id: 'riyadh', name: { ar: 'الرياض', en: 'Riyadh' } },
+  { id: 'jeddah', name: { ar: 'جدة', en: 'Jeddah' } },
+  { id: 'makkah', name: { ar: 'مكة المكرمة', en: 'Makkah' } },
+  { id: 'madinah', name: { ar: 'المدينة المنورة', en: 'Madinah' } },
+  { id: 'dammam', name: { ar: 'الدمام', en: 'Dammam' } },
+  { id: 'khobar', name: { ar: 'الخبر', en: 'Khobar' } },
+  { id: 'abha', name: { ar: 'أبها', en: 'Abha' } },
+  { id: 'taif', name: { ar: 'الطائف', en: 'Taif' } },
+  { id: 'alula', name: { ar: 'العلا', en: 'AlUla' } },
+];
+
+const TOTAL_STEPS = 8;
 
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 
@@ -260,8 +273,18 @@ export default function PlanScreen() {
   };
 
   const goNext = () => {
-    if (step < TOTAL_STEPS - 1) setStep(step + 1);
-    else router.navigate('/generating');
+    if (step < TOTAL_STEPS - 1) {
+      setStep(step + 1);
+    } else {
+      console.log('=== TRIP DATA COLLECTED ===');
+      console.log(JSON.stringify(preferences, null, 2));
+      console.log('===========================');
+      Alert.alert(
+        'Trip Data Collected',
+        'Check the console for the full UserPreferences object.',
+        [{ text: 'OK', onPress: () => exitPlan() }]
+      );
+    }
   };
   const goPrev = () => { if (step > 0) setStep(step - 1); };
   const exitPlan = () => {
@@ -272,11 +295,13 @@ export default function PlanScreen() {
   const NextIcon = dir === 'rtl' ? ChevronLeft : ChevronRight;
 
   const stepTitles = [
+    t('personStep0Title' as any),
     t('personStep1Title'), t('personStep2Title'), t('personStep3Title'),
     t('personStep4Title'), t('personStep5Title'), t('personStep6Title'),
     t('personStep7Title'),
   ];
   const stepSubs = [
+    t('personStep0Sub' as any),
     t('personStep1Sub'), t('personStep2Sub'), t('personStep3Sub'),
     t('personStep4Sub'), t('personStep5Sub'), t('personStep6Sub'),
     t('personStep7Sub'),
@@ -331,6 +356,29 @@ export default function PlanScreen() {
         </View>
 
         {step === 0 && (
+          <View style={styles.tripleRow}>
+            {SAUDI_CITIES.map((c) => {
+              const sel = preferences.city === c.id;
+              return (
+                <Pressable
+                  key={c.id}
+                  onPress={() => setPreferences({ city: c.id })}
+                  style={[styles.optionTile, sel && styles.optionTileSelected]}
+                  accessibilityRole="radio"
+                  accessibilityState={{ selected: sel }}
+                >
+                  <MapPin size={28} color={sel ? Colors.duneGold : Colors.sand} strokeWidth={1.8} />
+                  <RahhalText lang={lang} size="sm" weight={sel ? 'bold' : 'regular'} color={sel ? Colors.duneGold : Colors.textSecondary} textAlign="center">
+                    {c.name[lang]}
+                  </RahhalText>
+                  {sel && <View style={styles.optionCheckDot} />}
+                </Pressable>
+              );
+            })}
+          </View>
+        )}
+
+        {step === 1 && (
           <View style={styles.goalGrid}>
             {GOALS.map((g, index) => {
               const selected = preferences.goal === g.id;
@@ -352,7 +400,7 @@ export default function PlanScreen() {
           </View>
         )}
 
-        {step === 1 && (
+        {step === 2 && (
           <View style={[styles.chipWrap, { flexDirection: dir === 'rtl' ? 'row-reverse' : 'row' }]}>
             {INTERESTS.map((item) => {
               const selected = preferences.interests.includes(item.id);
@@ -370,7 +418,7 @@ export default function PlanScreen() {
           </View>
         )}
 
-        {step === 2 && (
+        {step === 3 && (
           <View style={styles.hoursBlock}>
             <View style={[styles.hoursSummary, { flexDirection: dir === 'rtl' ? 'row-reverse' : 'row' }]}>
               <View style={styles.hoursIcon}>
@@ -404,7 +452,7 @@ export default function PlanScreen() {
           </View>
         )}
 
-        {step === 3 && (
+        {step === 4 && (
           <View style={styles.tripleRow}>
             {BUDGETS.map((b) => {
               const sel = preferences.budget === b.id;
@@ -427,7 +475,7 @@ export default function PlanScreen() {
           </View>
         )}
 
-        {step === 4 && (
+        {step === 5 && (
           <View style={styles.tripleRow}>
             {GROUPS.map((g) => {
               const sel = preferences.groupType === g.id;
@@ -450,7 +498,7 @@ export default function PlanScreen() {
           </View>
         )}
 
-        {step === 5 && (
+        {step === 6 && (
           <View style={styles.paceList}>
             {PACES.map((p) => {
               const sel = preferences.pace === p.id;
@@ -478,7 +526,7 @@ export default function PlanScreen() {
           </View>
         )}
 
-        {step === 6 && (
+        {step === 7 && (
           <View style={styles.summaryBlock}>
             <View style={[styles.chipWrap, { flexDirection: dir === 'rtl' ? 'row-reverse' : 'row' }]}>
               {CONSTRAINTS.map((c) => {
@@ -501,6 +549,7 @@ export default function PlanScreen() {
                 {t('summaryTitle')}
               </RahhalText>
               {[
+                { label: t('summaryCity' as any), value: SAUDI_CITIES.find((c) => c.id === preferences.city)?.name[lang] || preferences.city },
                 { label: t('summaryGoal'), value: t(('goal' + preferences.goal.charAt(0).toUpperCase() + preferences.goal.slice(1)) as any) },
                 { label: t('summaryBudget'), value: t(('budget' + preferences.budget.charAt(0).toUpperCase() + preferences.budget.slice(1)) as any) },
                 { label: t('summaryTime'), value: t('hoursLabel', { n: preferences.hours }) },

@@ -20,6 +20,7 @@ import {
 } from '../services/api.service';
 
 const DEFAULT_PREFERENCES: UserPreferences = {
+  city:               'riyadh',
   goal:               'culture',
   interests:          [],
   budget:             'mid',
